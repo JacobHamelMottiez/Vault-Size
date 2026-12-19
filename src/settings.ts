@@ -1,115 +1,91 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
-import VaultSizePlugin from "./main";
+import { App, PluginSettingTab, Setting } from 'obsidian';
+import type VaultSizePlugin from './main';
+import { extensionOf, extensionLabel } from './stats';
+import { colorFor } from './preferences';
 
-export interface VaultSizeSettings {
-    showIcon: boolean;
-    statusBarFormat: string;
-    extensionColors: Record<string, string>;
-}
-
-export const DEFAULT_SETTINGS: VaultSizeSettings = {
-    showIcon: true,
-    statusBarFormat: '📊 {size}',
-    extensionColors: {
-        'md': '#00b894',
-        'pdf': '#d63031',
-        'png': '#fdcb6e',
-        'jpg': '#fdcb6e',
-        'jpeg': '#fdcb6e',
-        'mp4': '#6c5ce7',
-        'mp3': '#a29bfe',
-        'txt': '#74b9ff',
-        'docx': '#0984e3',
-        'xlsx': '#00cec9'
-    }
+interface DisplaySetting {
+    name: string;
+    desc?: string;
+    searchable?: boolean;
+    render: (row: Setting) => void;
 }
 
 export class VaultSizeSettingTab extends PluginSettingTab {
-    plugin: VaultSizePlugin;
-
-    constructor(app: App, plugin: VaultSizePlugin) {
-        super(app, plugin);
-        this.plugin = plugin;
+    constructor(app: App, private owner: VaultSizePlugin) {
+        super(app, owner);
     }
 
-    display(): void {
-        const { containerEl } = this;
+    getSettingDefinitions(): DisplaySetting[] {
+        const { owner } = this;
+        const { settings } = owner;
+        const definitions: DisplaySetting[] = [
+            {
+                name: 'Show icon in status bar',
+                desc: 'Display the 📊 icon before the vault size.',
+                render: row => {
+                    row.addToggle(toggle => toggle.setValue(settings.showIcon)
+                        .onChange(async value => {
+                            settings.showIcon = value;
+                            await owner.saveSettings();
+                        }));
+                },
+            },
+            {
+                name: 'Status bar format',
+                desc: 'Use {size} for the current size. If omitted, the size appears at the end.',
+                render: row => {
+                    row.addText(text => text.setPlaceholder('{size}').setValue(settings.statusBarFormat)
+                        .onChange(async value => {
+                            settings.statusBarFormat = value;
+                            await owner.saveSettings();
+                        }));
+                },
+            },
+            {
+                name: 'Extension colors',
+                render: row => { row.setHeading(); },
+            },
+        ];
 
-        containerEl.empty();
-
-        // Display section
-        new Setting(containerEl)
-            .setName('Display')
-            .setHeading();
-
-        new Setting(containerEl)
-            .setName('Show icon in status bar')
-            .setDesc('Display the 📊 icon before the vault size')
-            .addToggle(toggle => toggle
-                .setValue(this.plugin.settings.showIcon)
-                .onChange(async (value) => {
-                    this.plugin.settings.showIcon = value;
-                    await this.plugin.saveSettings();
-                }));
-
-        new Setting(containerEl)
-            .setName('Status bar format')
-            .setDesc('Customize how the vault size appears in the status bar. Use {size} as a placeholder.')
-            .addText(text => text
-                .setPlaceholder('📊 {size}')
-                .setValue(this.plugin.settings.statusBarFormat)
-                .onChange(async (value) => {
-                    this.plugin.settings.statusBarFormat = value;
-                    await this.plugin.saveSettings();
-                }));
-
-        // Extension colors section
-        new Setting(containerEl)
-            .setName('Extension colors')
-            .setHeading();
-
-        new Setting(containerEl)
-            .setName('Customize file type colors')
-            .setDesc('Set custom colors for the progress bars of each file extension in your vault');
-
-        // Get all unique extensions from the vault
         const extensions = new Set<string>();
-        this.app.vault.getFiles().forEach(file => {
-            const ext = file.extension || 'no extension';
-            extensions.add(ext);
-        });
+        for (const file of this.app.vault.getFiles()) extensions.add(extensionOf(file));
+        for (const extension of [...extensions].sort()) {
+            definitions.push({
+                name: extensionLabel(extension),
+                searchable: false,
+                render: row => {
+                    row.addColorPicker(color => {
+                        color.setValue(colorFor(settings, extension)).onChange(async value => {
+                            settings.extensionColors[extension] = value;
+                            await owner.saveSettings();
+                        });
+                        row.addExtraButton(button => button.setIcon('reset').setTooltip('Reset to default')
+                            .onClick(async () => {
+                                delete settings.extensionColors[extension];
+                                color.setValue(colorFor(settings, extension));
+                                await owner.saveSettings();
+                            }));
+                    });
+                },
+            });
+        }
+        if (!extensions.size) {
+            definitions.push({
+                name: 'Add files to customize extension colors.',
+                searchable: false,
+                render: row => { row.setDisabled(true); },
+            });
+        }
+        return definitions;
+    }
 
-        // Sort extensions alphabetically
-        const sortedExtensions = Array.from(extensions).sort();
-
-        // Create a color picker for each extension
-        sortedExtensions.forEach(ext => {
-            const currentColor = this.plugin.settings.extensionColors[ext] || '#888888';
-            
-            new Setting(containerEl)
-                .setName(`.${ext}`)
-                .setDesc(`Color for ${ext} files`)
-                .addColorPicker(color => color
-                    .setValue(currentColor)
-                    .onChange(async (value) => {
-                        this.plugin.settings.extensionColors[ext] = value;
-                        await this.plugin.saveSettings();
-                    }))
-                .addExtraButton(button => button
-                    .setIcon('reset')
-                    .setTooltip('Reset to default')
-                    .onClick(async () => {
-                        // Remove custom color to use default
-                        delete this.plugin.settings.extensionColors[ext];
-                        await this.plugin.saveSettings();
-                        this.display(); // Refresh settings
-                    }));
-        });
-
-        // Info message
-        if (sortedExtensions.length === 0) {
-            new Setting(containerEl)
-                .setDesc('No files found in vault. Add some files to customize extension colors.');
+    // Older releases call display() directly. Since 1.13 the app renders the definitions.
+    display() {
+        this.containerEl.empty();
+        for (const definition of this.getSettingDefinitions()) {
+            const row = new Setting(this.containerEl).setName(definition.name);
+            if (definition.desc) row.setDesc(definition.desc);
+            definition.render(row);
         }
     }
 }

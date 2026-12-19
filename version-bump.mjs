@@ -1,17 +1,17 @@
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 
-const targetVersion = process.env.npm_package_version;
-
-// read minAppVersion from manifest.json and bump version to target version
-const manifest = JSON.parse(readFileSync("manifest.json", "utf8"));
-const { minAppVersion } = manifest;
-manifest.version = targetVersion;
-writeFileSync("manifest.json", JSON.stringify(manifest, null, "\t"));
-
-// update versions.json with target version and minAppVersion from manifest.json
-// but only if the target version is not already in versions.json
-const versions = JSON.parse(readFileSync('versions.json', 'utf8'));
-if (!Object.values(versions).includes(minAppVersion)) {
-    versions[targetVersion] = minAppVersion;
-    writeFileSync('versions.json', JSON.stringify(versions, null, '\t'));
-}
+// Run through "npm version patch" (or minor/major). npm updates package.json
+// and its lock file. The GitHub draft is created after you commit and push.
+const read = file => JSON.parse(readFileSync(file, 'utf8'));
+const write = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
+const manifest = read('manifest.json');
+const versions = read('versions.json');
+const next = process.env.npm_package_version;
+assert.match(next, /^\d+\.\d+\.\d+$/, 'Choose a stable version such as 1.0.1');
+assert.equal(read('package.json').version, next);
+assert.ok(!Object.hasOwn(versions, next), 'Version already recorded');
+manifest.version = next;
+versions[next] = manifest.minAppVersion;
+write('manifest.json', manifest);
+write('versions.json', versions);
