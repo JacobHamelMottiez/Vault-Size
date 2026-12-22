@@ -48,6 +48,14 @@ Hidden folders such as `.obsidian` and `.trash` are generally excluded. Moving a
 
 The plugin works locally. Totals use file metadata. A preview loads the selected file, and **Open file** hands it to Obsidian. The plugin stores display preferences in its own `data.json`. It has no account, analytics, network service, or automatic cleanup. The only file move is the one you confirm.
 
+## Support development
+
+If Vault Size helped you track down a large attachment, you can [buy me a coffee][coffee] to support my work. Thank you!
+
+[<img src="./assets/black-button.png" alt="Buy Me a Coffee" width="180">][coffee]
+
+[coffee]: https://buymeacoffee.com/jacobhamelmottiez
+
 ## Development
 
 Use Node.js 24 and npm. From the repository root, run
@@ -69,6 +77,6 @@ TypeScript source lives in `src/`. The production build generates `main.js` with
 3. Cancel a trash operation on the throwaway file. Confirm it still exists. Repeat and confirm the move, verify the file in `.trash`, then restore it.
 4. Disable and re-enable the plugin. Check for a single status item and a single ribbon button.
 
-## License and support
+## License
 
-Released under the [MIT license](LICENSE). If the plugin is useful to you, you can [support its development](https://www.buymeacoffee.com/jacobhamelmottiez).
+Released under the [MIT license](LICENSE).
