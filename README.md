@@ -10,24 +10,17 @@ Vault Size 1.2.0 requires **Obsidian desktop 1.7.2 or later**.
 
 ![Opening Vault Size from the status bar, selecting PNG files, previewing the largest image, and opening it in a new tab.](./assets/vault-size.gif)
 
-[Download the walkthrough (MP4, 12 seconds)](https://github.com/JacobHamelMottiez/Vault-Space-Plugin/raw/refs/heads/master/assets/vault-size.mp4)
+[Download the walkthrough (MP4, 12 seconds)](https://github.com/JacobHamelMottiez/Vault-Size/raw/refs/heads/master/assets/vault-size.mp4)
 
-## Install from GitHub
+## Install
 
-Already using Vault Size 1.1.0? Follow [the upgrade steps](#upgrading-from-110) first.
+Open [Vault Size in the Obsidian directory](https://community.obsidian.md/plugins/vault-size), select **Add to Obsidian**, then install and enable it.
 
-1. From the [latest release](https://github.com/JacobHamelMottiez/Vault-Space-Plugin/releases/latest), download the three individual assets `main.js`, `manifest.json`, and `styles.css`.
+### Manual installation
+
+1. From the [latest release](https://github.com/JacobHamelMottiez/Vault-Size/releases/latest), download the three individual assets `main.js`, `manifest.json`, and `styles.css`.
 2. Close Obsidian. Create `.obsidian/plugins/vault-size/` inside the vault and place the three files directly in that folder. If you use a custom configuration folder, substitute its name for `.obsidian`.
 3. Reopen Obsidian. In **Settings → Community plugins**, enable community plugins if necessary, then enable **Vault Size**.
-
-## Upgrading from 1.1.0
-
-The old release used `vault_size-plugin`. Obsidian treats `vault-size` as a separate plugin. **Keep the old copy disabled** when running the new one.
-
-1. Back up your vault and disable **Vault Size Plugin** under **Settings → Community plugins**. Close Obsidian.
-2. If the old folder contains `.obsidian/plugins/vault_size-plugin/data.json`, save a separate backup of that file. Leave the old folder in place until you have verified the new installation.
-3. Install the three new release files in `.obsidian/plugins/vault-size/`. To keep your display preferences, copy the old `data.json` into that new folder before enabling the new plugin. If the destination already contains settings, back those up first. You can also start fresh.
-4. Reopen Obsidian, enable **Vault Size**, and check your total, icon, status bar format, and extension colors. To roll back, disable the new copy before re-enabling the old one.
 
 ## Find large files
 
