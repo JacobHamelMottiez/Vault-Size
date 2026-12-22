@@ -2,6 +2,10 @@
 
 See how much space your Obsidian vault uses. Select a file type in the chart to find its largest files, preview a file, or open it in a new tab.
 
+> **AI disclosure**
+>
+> I used AI to generate this plugin’s code. The plugin runs locally in Obsidian and never sends your notes to an AI service.
+
 Vault Size 1.2.0 requires **Obsidian desktop 1.7.2 or later**.
 
 ![Opening Vault Size from the status bar, selecting PNG files, previewing the largest image, and opening it in a new tab.](./assets/vault-size.gif)
