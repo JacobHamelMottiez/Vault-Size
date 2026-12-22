@@ -4,6 +4,10 @@ See how much space your Obsidian vault uses. Select a file type in the chart to 
 
 Vault Size 1.2.0 requires **Obsidian desktop 1.7.2 or later**.
 
+![Opening Vault Size from the status bar, selecting PNG files, previewing the largest image, and opening it in a new tab.](./assets/vault-size.gif)
+
+[Download the walkthrough (MP4, 12 seconds)](https://github.com/JacobHamelMottiez/Vault-Space-Plugin/raw/refs/heads/master/assets/vault-size.mp4)
+
 ## Install from GitHub
 
 Already using Vault Size 1.1.0? Follow [the upgrade steps](#upgrading-from-110) first.
@@ -22,6 +26,10 @@ The old release used `vault_size-plugin`. Obsidian treats `vault-size` as a sepa
 4. Reopen Obsidian, enable **Vault Size**, and check your total, icon, status bar format, and extension colors. To roll back, disable the new copy before re-enabling the old one.
 
 ## Find large files
+
+In this sample vault, just six PNG images use **46%** of the space. Select **.png** to see them in size order, then choose **Ridge profile.png** to preview the largest one.
+
+![Vault statistics for 92 files totaling 12.71 MB. The six PNG images use 5.84 MB, more than any other file type.](./assets/vault-statistics.png)
 
 - Select the size in the status bar, use the database icon in the ribbon, or run **Vault Size: View vault statistics** in the command palette.
 - Select a chart segment or a legend entry. The file list starts with the largest file of that type. Each bar compares a file to the largest file in the same list. **Show more** loads another 50 rows.
